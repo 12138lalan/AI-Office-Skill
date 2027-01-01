@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swarm Office"
+  short_description: "把一份提纲同步生成为可编辑的演示文稿、Word 报告与多光标动画"
+  default_prompt: "请用 $swarm-office-skill 把我的材料做成可编辑的 PPT 和 Word，并导出多光标制作过程视频。"
