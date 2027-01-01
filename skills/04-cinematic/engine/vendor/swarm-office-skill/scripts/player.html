@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Swarm Office · 协作回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e121b;color:#ecf1ff;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:clamp(14px,3.5vw,46px)}
+header,footer,.brand,.actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.transport{display:flex;align-items:center;gap:12px;margin-top:16px;font-variant-numeric:tabular-nums}
+.transport input{flex:1;min-width:35px;accent-color:#82acff}
+.transport button{font-size:14px;min-width:56px;padding:9px}
+.transport small{white-space:nowrap}
+header,footer{justify-content:space-between}
+header{padding:0 0 24px}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.045em}
+small{font:13px system-ui;color:#b3bfd5}
+video{width:100%;background:#1c2437;display:block;aspect-ratio:16/9;border-radius:12px}
+footer{padding:20px 0}
+button,select{background:#20283a;color:inherit;border:1px solid #34425a;padding:10px 14px;border-radius:9px;cursor:pointer;font:inherit}
+button:hover,select:hover{background:#273858}
+button:focus-visible,select:focus-visible{outline:3px solid #96baff;outline-offset:3px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+nav button{display:flex;gap:16px;text-align:left;align-items:baseline;min-width:0}
+nav span{overflow-wrap:anywhere}
+nav b{font:600 14px monospace;color:#b3bfd5}
+button[aria-current="true"]{border-color:#82acff;background:#1c345a}
+button[aria-current="true"] b{color:#9ecaff}
+</style>
+<main>
+<header>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#78aaff" d="M0 0l20 7-8 4-4 9z"/><path fill="#72dfc0" d="M32 2l-4 19-5-7-8-2z"/><path fill="#ff866c" d="M14 15l12 16-10-3-8 3z"/></svg>Swarm Office</div>
+<small>{{count}} 个模拟光标 · 制作回放</small></header>
+<video autoplay muted playsinline preload="auto" aria-label="多光标协作演示" src="data:video/mp4;base64,VIDEO_BASE64"></video>
+<div class="transport">
+<button type="button" id="toggle">播放</button>
+<input type="range" min="0" value="0" max="1" step=".01" aria-label="播放位置">
+<small id="clock"></small>
+<button type="button" id="full">全屏</button>
+</div>
+<footer>
+<small id="position" aria-live="polite">章节</small>
+<div class="actions"><button type="button" id="replay">从头播放</button>
+<select aria-label="播放速度" id="speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+</footer>
+<nav aria-label="按幻灯片跳转">{{chapters}}</nav>
+</main>
+<script>
+const player=document.querySelector('video'),pages=[...document.querySelectorAll('nav button')];
+const jump=t=>{player.currentTime=t;player.play().catch(()=>{});};
+const bar=document.querySelector('input'),toggle=document.querySelector('#toggle');
+const time=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+function sync(){
+ const duration=Number.isFinite(player.duration)?player.duration:0;
+ bar.max=duration;bar.value=player.currentTime;
+ document.querySelector('#clock').textContent=time(player.currentTime)+' / '+time(duration);
+ toggle.textContent=player.paused?'播放':'暂停';
+}
+bar.oninput=()=>player.currentTime=Number(bar.value);
+toggle.onclick=player.onclick=()=>player.paused?player.play():player.pause();
+for(const name of ['play','pause','loadedmetadata','timeupdate','ended'])player.addEventListener(name,sync);
+const full=document.querySelector('#full');
+if(!document.fullscreenEnabled)full.hidden=true;
+full.onclick=()=>player.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>player.controls=!!document.fullscreenElement);
+sync();
+document.querySelector('#speed').onchange=e=>player.playbackRate=Number(e.target.value);
+document.querySelector('#replay').onclick=()=>jump(0);
+for(const p of pages)p.onclick=()=>jump(Number(p.dataset.time));
+let active=-1;
+function update(){
+ const i=pages.filter(p=>Number(p.dataset.time)<=player.currentTime+.001).length-1;
+ if(i===active)return;
+ active=i;
+ pages.forEach((p,j)=>p.setAttribute('aria-current',String(j===i)));
+ document.querySelector('#position').textContent='第 '+(i+1)+' 页 / 共 '+pages.length+' 页';
+}
+player.addEventListener('timeupdate',update);
+update();
+</script>
+</html>

@@ -1,0 +1,28 @@
+{
+  "doc_type": "pptx",
+  "output_dir": "E:\\deepseek工作区\\_octest",
+  "title": "星澜科技 2026 年度经营分析",
+  "subtitle": "数据驱动决策 · 智能协同办公",
+  "audience": "管理层",
+  "style_preset": "corporate_blue",
+  "page_count": 4,
+  "mandatory_sections": ["经营概览", "行动建议"],
+  "kpis": [
+    {"label": "营业收入", "value": "6.51", "unit": "亿元"},
+    {"label": "净利润", "value": "1.59", "unit": "亿元"},
+    {"label": "平均净利率", "value": "24.4", "unit": "%"}
+  ],
+  "visual_gap_ms": 40,
+  "slides": [
+    {"layout": "cover", "kicker": "BUSINESS REVIEW / 2026", "title": "星澜科技 2026 年度经营分析", "subtitle": "数据驱动决策 · 智能协同办公"},
+    {"layout": "content", "kicker": "01 / 经营概览", "title": "营收稳中有进，盈利质量持续提升",
+     "bullets": ["营业收入 6.51 亿元，同比增长 10.0%。", "净利润 1.59 亿元，净利率 24.4%。", "智能办公与大模型平台形成双引擎。"],
+     "chart": {"type": "line", "title": "营业收入与净利润趋势（亿元）",
+               "categories": ["2022", "2023", "2024", "2025", "2026"],
+               "series": [{"name": "营业收入", "values": [3.25, 4.17, 5.14, 5.92, 6.51]},
+                          {"name": "净利润", "values": [0.44, 0.65, 0.93, 1.22, 1.59]}]}},
+    {"layout": "content", "kicker": "02 / 行动建议", "title": "聚焦高毛利业务，提升组织效能",
+     "bullets": ["扩大智能办公与平台业务规模。", "推进 AI 芯片成本优化与产品迭代。", "完善区域经营与客户成功机制。"]},
+    {"layout": "closing", "title": "谢谢 · 欢迎讨论", "subtitle": "数据驱动决策 · 智能协同办公"}
+  ]
+}

@@ -1,0 +1,747 @@
+{
+  "schema": 1,
+  "updated_at": "2027-01-01",
+  "source_roots": {
+    "external": "<skill>/engines/sources"
+  },
+  "policy": {
+    "producer_id": "office-com",
+    "allow_external_producers": false,
+    "final_files_require_office_com": true,
+    "external_engines_are_read_only": true,
+    "cinematic_stage_independent": true,
+    "notes": [
+      "总控只把最终文件写入权交给 office-com；office-com 自动运行在 Microsoft Office 或 WPS Office COM 宿主上（office_host 唯一可选值为 auto）。",
+      "外部源码默认只做参考、规划和只读校验；外部引擎即使有 Python/Node/MCP 入口，也不得绕过 02 的 COM 生产规则写最终 pptx/docx/xlsx。",
+      "04-cinematic 独立读取已审核成品，不参与本注册表的引擎路由。"
+    ]
+  },
+  "engines": [
+    {
+      "id": "office-com",
+      "name": "Microsoft Office / WPS Office COM 生产引擎",
+      "kind": "producer",
+      "roles": [
+        "producer",
+        "validator"
+      ],
+      "doc_types": [
+        "pptx",
+        "docx",
+        "xlsx"
+      ],
+      "source": {
+        "type": "builtin",
+        "path": "<skill>/skills/02-build/engine",
+        "entry": "office_cli.py",
+        "invocation": "python skills/02-build/engine/office_cli.py build --spec <spec.json>"
+      },
+      "license": "随本机 Microsoft Office 或 WPS Office 宿主使用",
+      "office_host_options": [
+        "auto"
+      ],
+      "office_hosts_supported": [
+        "msoffice",
+        "wps"
+      ],
+      "status": "active",
+      "priority": 100,
+      "capabilities": [
+        "PowerPoint/Word/Excel 后台真实生产",
+        "可切换 Microsoft Office / WPS Office COM 宿主",
+        "manifest 与 visual timeline",
+        "03 独立隐藏实例审核",
+        "当前唯一 final writer"
+      ]
+    },
+    {
+      "id": "ppt-master",
+      "name": "PPT Master 原生可编辑 PPTX Skill",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/ppt-master",
+        "entry": "skills/ppt-master/SKILL.md",
+        "invocation": "作为版式/内容/原生 PPTX 工作流参考；不直接写最终文件",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 85,
+      "capabilities": [
+        "原生可编辑 PPTX",
+        "SVG/模板/版式工作区",
+        "图表、动画、备注",
+        "演示结构规划参考"
+      ]
+    },
+    {
+      "id": "anthropics-pptx",
+      "name": "Anthropic PPTX Skill（pptx）",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/anthropics-pptx",
+        "entry": "SKILL.md",
+        "invocation": "作为 PPTX 读取/编辑/模板和质量检查参考",
+        "bundled": true
+      },
+      "license": "Apache-2.0",
+      "status": "active",
+      "priority": 75,
+      "capabilities": [
+        "PPTX 结构解析",
+        "模板与占位符检查",
+        "文本/表格/图表读取",
+        "QA 脚本参考"
+      ]
+    },
+    {
+      "id": "anthropics-docx",
+      "name": "Anthropic DOCX Skill（docx）",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/anthropics-docx",
+        "entry": "SKILL.md",
+        "invocation": "作为 Word 结构、表格、页眉页脚和质量检查参考",
+        "bundled": true
+      },
+      "license": "Apache-2.0",
+      "status": "active",
+      "priority": 75,
+      "capabilities": [
+        "DOCX 读写与结构分析",
+        "表格/图片/批注/修订参考",
+        "页面与版式 QA 参考"
+      ]
+    },
+    {
+      "id": "anthropics-xlsx",
+      "name": "Anthropic XLSX Skill（xlsx）",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "xlsx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/anthropics-xlsx",
+        "entry": "SKILL.md",
+        "invocation": "作为工作簿结构、公式、图表和数据校验参考",
+        "bundled": true
+      },
+      "license": "Apache-2.0",
+      "status": "active",
+      "priority": 75,
+      "capabilities": [
+        "XLSX 结构与公式检查",
+        "图表/条件格式/数据验证参考",
+        "公式错误与重算 QA 参考"
+      ]
+    },
+    {
+      "id": "excel-mcp-server",
+      "name": "Excel MCP Server",
+      "kind": "service",
+      "roles": [
+        "advisor",
+        "service"
+      ],
+      "doc_types": [
+        "xlsx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/excel-mcp-server",
+        "entry": "pyproject.toml",
+        "invocation": "MCP 工具服务；默认不作为 final writer",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 65,
+      "capabilities": [
+        "Excel MCP 工具服务",
+        "公式/图表/透视表/条件格式",
+        "可作为后续可选服务适配器"
+      ]
+    },
+    {
+      "id": "office-word-mcp-server",
+      "name": "Office Word MCP Server",
+      "kind": "service",
+      "roles": [
+        "advisor",
+        "service"
+      ],
+      "doc_types": [
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/office-word-mcp-server",
+        "entry": "pyproject.toml",
+        "invocation": "MCP 工具服务；默认不作为 final writer",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 65,
+      "capabilities": [
+        "Word MCP 工具服务",
+        "段落/表格/页眉页脚/脚注操作",
+        "可作为后续可选服务适配器"
+      ]
+    },
+    {
+      "id": "harness-anything-wps",
+      "name": "Harness Anything WPS CLI",
+      "kind": "source",
+      "roles": [
+        "reference"
+      ],
+      "doc_types": [
+        "pptx",
+        "docx",
+        "xlsx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/harness-anything-wps",
+        "entry": "cli_anything/wps/wps_cli.py",
+        "invocation": "WPS COM/CLI 参考；当前 02 的 auto 模式可在缺 MS Office 时自动选用 WPS COM",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 55,
+      "capabilities": [
+        "WPS/Office COM 自动化参考",
+        "已有一部分源码被 02 vendor 吸收",
+        "用于兼容性和接口参考"
+      ]
+    },
+    {
+      "id": "gorden-ppt-skill",
+      "name": "GordenPPT 中文商务 PPT Skill",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/gorden-ppt-skill",
+        "entry": "SKILL.md",
+        "invocation": "作为中文商务 PPT 模板、文字替换和出框检查参考；不直接写最终文件",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 80,
+      "capabilities": [
+        "21 套中文 PPTX 模板",
+        "文字替换与出框检测",
+        "中文商务风格参考"
+      ]
+    },
+    {
+      "id": "huashu-design",
+      "name": "Huashu Design 高保真演示设计",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/huashu-design",
+        "entry": "SKILL.md",
+        "invocation": "作为高保真 HTML/可编辑 PPTX 视觉与版式参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 80,
+      "capabilities": [
+        "高保真 HTML 演示",
+        "可编辑 PPTX 生成思路",
+        "视觉系统与版式参考"
+      ]
+    },
+    {
+      "id": "baoyu-slide-deck",
+      "name": "Baoyu Slide Deck",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/baoyu-slide-deck",
+        "entry": "skills/baoyu-slide-deck/SKILL.md",
+        "invocation": "作为图文幻灯片、配图与叙事结构参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 78,
+      "capabilities": [
+        "图文幻灯片生成",
+        "配图与叙事结构",
+        "幻灯片视觉风格参考"
+      ]
+    },
+    {
+      "id": "minimax-pptx",
+      "name": "MiniMax PPTX Generator 插件集",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/minimax-pptx",
+        "entry": "skills/pptx-generator/SKILL.md",
+        "invocation": "作为 PptxGenJS、编辑、配色字体、版式编排参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 80,
+      "capabilities": [
+        "PptxGenJS 生成参考",
+        "PPT 编辑与版式编排",
+        "配色字体/设计风格子 skill"
+      ]
+    },
+    {
+      "id": "cyber-ppt",
+      "name": "CyberPPT 咨询风可编辑 PPTX",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/cyber-ppt",
+        "entry": "SKILL.md",
+        "invocation": "作为咨询风可编辑 PPTX 结构与视觉参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 78,
+      "capabilities": [
+        "咨询风演示",
+        "可编辑 PPTX",
+        "结构/配色/版式参考"
+      ]
+    },
+    {
+      "id": "md-slides",
+      "name": "md-slides Markdown 演示工作流",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/md-slides",
+        "entry": ".claude/skills/md-slides/SKILL.md",
+        "invocation": "作为 Markdown 到 PDF/PPTX/HTML 的结构与样式参考",
+        "bundled": true
+      },
+      "license": "MIT（README 徽章，未见 LICENSE 文件）",
+      "status": "active",
+      "priority": 70,
+      "capabilities": [
+        "Markdown 转演示",
+        "PDF/PPTX/HTML 输出思路",
+        "样式与主题参考"
+      ]
+    },
+    {
+      "id": "html-ppt-skill",
+      "name": "html-ppt-skill 网页演示",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/html-ppt-skill",
+        "entry": "SKILL.md",
+        "invocation": "作为 HTML 演示、交互与视觉动效参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 72,
+      "capabilities": [
+        "HTML 幻灯片",
+        "动效与版式参考",
+        "演示结构参考"
+      ]
+    },
+    {
+      "id": "academic-pptx-skill",
+      "name": "Academic PPTX Skill 学术演示",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/academic-pptx-skill",
+        "entry": "SKILL.md",
+        "invocation": "作为学术汇报 PPT 结构、图表与规范参考",
+        "bundled": true
+      },
+      "license": "MIT（LICENSE；SKILL frontmatter 写 Proprietary）",
+      "status": "active",
+      "priority": 72,
+      "capabilities": [
+        "学术汇报结构",
+        "论文图表与引用",
+        "答辩/组会演示参考"
+      ]
+    },
+    {
+      "id": "guizang-ppt-skill",
+      "name": "Guizang PPT Skill 设计型演示",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/guizang-ppt-skill",
+        "entry": "SKILL.md",
+        "invocation": "作为设计型 PPT 视觉、排版与叙事参考",
+        "bundled": true
+      },
+      "license": "AGPL-3.0",
+      "status": "active",
+      "priority": 78,
+      "capabilities": [
+        "设计型演示",
+        "视觉排版与主题",
+        "长文档转演示参考"
+      ]
+    },
+    {
+      "id": "frontend-slides",
+      "name": "Frontend Slides 网页演示",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/frontend-slides",
+        "entry": "SKILL.md",
+        "invocation": "作为网页幻灯片、动画与视觉表达参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 75,
+      "capabilities": [
+        "HTML/CSS 幻灯片",
+        "动画与交互",
+        "演示视觉参考"
+      ]
+    },
+    {
+      "id": "academic-figure-skills",
+      "name": "Academic Figure Skills",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx",
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/academic-figure-skills",
+        "entry": "fig-pptx/SKILL.md",
+        "invocation": "作为论文/报告图表生成与分析参考；需 Pillow/PNG 环境",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 70,
+      "capabilities": [
+        "学术图表分析",
+        "论文绘图",
+        "PPT 图表搭建"
+      ]
+    },
+    {
+      "id": "aut-sci-write",
+      "name": "Aut_Sci_Write 自动化科研写作",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "pptx",
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/aut-sci-write",
+        "entry": "skills/sci-ppt/SKILL.md",
+        "invocation": "作为科研 PPT/Word/图表等子 skill 参考；sci-figure ONNX 模型缺失，需补齐后再用",
+        "bundled": true
+      },
+      "license": "AGPL-3.0-or-later",
+      "status": "active",
+      "priority": 68,
+      "capabilities": [
+        "科研 PPT/报告写作",
+        "论文绘图与 HTML 演示",
+        "多子 skill 流程；ONNX 模型需补下载"
+      ]
+    },
+    {
+      "id": "scut-thesis-writing",
+      "name": "SCUT Thesis Writing Skills",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/scut-thesis-writing",
+        "entry": "scut-thesis-writing/SKILL.md",
+        "invocation": "作为华工/学位论文 Word 结构、格式与写作参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 80,
+      "capabilities": [
+        "学位论文结构",
+        "Word 格式规范",
+        "论文写作工作流"
+      ]
+    },
+    {
+      "id": "docx-paper-formatter",
+      "name": "DOCX Paper Formatter",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/docx-paper-formatter",
+        "entry": "SKILL.md",
+        "invocation": "作为 Word 论文样式、多级编号与排版规范参考",
+        "bundled": true
+      },
+      "license": "未声明",
+      "status": "active",
+      "priority": 78,
+      "capabilities": [
+        "Word 论文排版",
+        "多级编号与样式",
+        "格式检查参考"
+      ]
+    },
+    {
+      "id": "zjj-academic-writing",
+      "name": "zjj Academic Writing",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "docx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/zjj-academic-writing",
+        "entry": "SKILL.md",
+        "invocation": "作为 python-docx 学术写作、章节与样式参考",
+        "bundled": true
+      },
+      "license": "未声明",
+      "status": "active",
+      "priority": 72,
+      "capabilities": [
+        "python-docx 学术写作",
+        "章节结构与样式",
+        "论文修改参考"
+      ]
+    },
+    {
+      "id": "agentskill-data-analysis",
+      "name": "Agent Skills Data Analysis",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "xlsx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/agentskill-data-analysis",
+        "entry": ".agents/skills/data-analysis/SKILL.md",
+        "invocation": "作为数据分析、Excel 分析、Python/SQL 流程参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 78,
+      "capabilities": [
+        "数据分析流程",
+        "Excel 分析",
+        "Python/SQL/BI 分析参考"
+      ]
+    },
+    {
+      "id": "kimmaru-xlsx",
+      "name": "KimMaru XLSX Skills",
+      "kind": "skill",
+      "roles": [
+        "advisor",
+        "reference"
+      ],
+      "doc_types": [
+        "xlsx"
+      ],
+      "source": {
+        "type": "source",
+        "path": "<external>/kimmaru-xlsx",
+        "entry": "skills/xlsx/SKILL.md",
+        "invocation": "作为 xlsx 创建、公式与图表增强参考",
+        "bundled": true
+      },
+      "license": "MIT",
+      "status": "active",
+      "priority": 75,
+      "capabilities": [
+        "xlsx 工作簿创建",
+        "Excel 图表",
+        "公式与格式化参考"
+      ]
+    },
+    {
+      "id": "editaplot",
+      "name": "EditaPlot（Origin 科研绘图参考）",
+      "kind": "source_bundle",
+      "roles": [
+        "reference"
+      ],
+      "doc_types": [
+        "pptx",
+        "xlsx"
+      ],
+      "source": {
+        "type": "bundle",
+        "path": "<external>/editaplot/editaplot_skill_source_bundle.txt",
+        "entry": "",
+        "invocation": "仅作科研图表/数据表达参考；需本机 Origin 与解压后的完整仓库",
+        "bundled": true
+      },
+      "license": "Apache-2.0",
+      "status": "bundle_only",
+      "priority": 40,
+      "capabilities": [
+        "科研图表与配色参考",
+        "Origin 可编辑图工作流参考",
+        "当前仅存在文本源码包"
+      ]
+    }
+  ],
+  "independent_stages": {
+    "04-cinematic": {
+      "engine": "swarm-office-skill",
+      "path": "<skill>/skills/04-cinematic/engine/vendor/swarm-office-skill",
+      "role": "cinematic",
+      "selectable": false,
+      "note": "04 只读已审核成品并生成视频，独立于引擎路由与生产引擎。"
+    }
+  }
+}
