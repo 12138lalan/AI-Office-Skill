@@ -1,1 +1,0 @@
-"""WPS CLI - Core modules."""
